@@ -2,6 +2,7 @@ import { fitShrink, searchShrink } from "./shrink";
 
 const TOLERANCE = 1;
 const MIN_ZOOM = 0.25;
+export const FIT_VAR = "--ribalta-fit";
 
 type Edges = { top: number; right: number; bottom: number; left: number };
 
@@ -37,6 +38,8 @@ function edges(page: HTMLElement, padded: boolean): Edges {
 export function fitPage(page: HTMLElement): number {
   const blocks = flowBlocks(page);
   const apply = (zoom: number) => {
+    if (zoom === 1) page.style.removeProperty(FIT_VAR);
+    else page.style.setProperty(FIT_VAR, String(zoom));
     for (const block of blocks) block.style.zoom = zoom === 1 ? "" : String(zoom);
   };
   const exceeds = (padded: boolean) => {
@@ -55,6 +58,7 @@ export function fitPage(page: HTMLElement): number {
 }
 
 export function fitContent(page: HTMLElement, fixed: boolean): number {
+  page.style.removeProperty(FIT_VAR);
   for (const block of flowBlocks(page)) block.style.zoom = "";
   fitShrink(page);
   return fixed ? fitPage(page) : 1;

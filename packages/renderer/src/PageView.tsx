@@ -6,7 +6,7 @@ import { scrollToAnchor } from "./anchors";
 import { columnFlow, elementVars, solidColor, visualCss } from "./css";
 import { InteractionContext } from "./interaction";
 import { MotionStyles } from "./motion";
-import { fitContent } from "./fit";
+import { FIT_VAR, fitContent } from "./fit";
 import { StepContext } from "./step";
 
 function layeredBackground(bg: Paint | undefined, image: ImageSource | undefined, base: string | undefined): CSSProperties {
@@ -79,6 +79,7 @@ export const PageView = memo(function PageView({ doc, page, step = Number.POSITI
   const bandHeight = Math.max(0, pad[0] * band.heightScale - bandGap);
   const flow: CSSProperties = { ...columnFlow(merged.align, merged.valign), gap };
   const { padding: _pagePadding, gap: _pageGap, ...visual } = visualCss(merged, resolve);
+  const fittedGap = `calc(${gap}px * var(${FIT_VAR}, 1))`;
   const style: CSSProperties = {
     ...visualCss(theme.text, resolve),
     ...visual,
@@ -91,7 +92,7 @@ export const PageView = memo(function PageView({ doc, page, step = Number.POSITI
           paddingTop: page.header ? pad[0] * band.edgeScale : pad[0],
           paddingBottom: page.footer ? pad[0] * band.edgeScale : pad[0],
         }
-      : { ...columnFlow(merged.align, merged.valign), rowGap: gap, columnGap: gap, paddingTop: pad[0], paddingBottom: pad[0] }),
+      : { ...columnFlow(merged.align, merged.valign), rowGap: fittedGap, columnGap: fittedGap, paddingTop: pad[0], paddingBottom: pad[0] }),
     paddingLeft: pad[1],
     paddingRight: pad[1],
     ...layeredBackground(page.style.bg, page.style.bgImage, solidColor(theme.page.bg) ?? theme.colors["bg"]),

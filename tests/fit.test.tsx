@@ -34,6 +34,7 @@ describe("fitPage", () => {
     const { page, block } = fakePage(1600);
     const factor = fitPage(page);
     expect(Number(block.style.zoom)).toBe(factor);
+    expect(Number(page.style.getPropertyValue("--ribalta-fit"))).toBe(factor);
     expect(1600 * factor).toBeLessThanOrEqual(801);
     expect(1600 * factor).toBeGreaterThan(790);
   });
@@ -59,6 +60,7 @@ describe("fitPage", () => {
     height = 600;
     expect(fitContent(page, true)).toBe(1);
     expect(block.style.zoom).toBe("");
+    expect(page.style.getPropertyValue("--ribalta-fit")).toBe("");
   });
 
   it("does not touch pages that grow with their content", () => {
