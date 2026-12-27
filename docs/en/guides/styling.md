@@ -151,7 +151,7 @@ With `shrink`, text starts at its own size and shrinks until it fits the page an
 
 ## A page that does not fit
 
-On a fixed-height page, such as a slide, content that would cross the edge is scaled down until it fits: text, boxes, buttons and images shrink together, by the same proportion. This happens in the browser while the page is shown, and runs again when the content changes, such as a scoreboard that gains rows as names are typed. Elements placed with `x` or `y` and the `overlay` content are not counted. In server-rendered HTML and in the Android app the page is not scaled down.
+On a fixed-height page, such as a slide, content that would cross the edge is scaled down until it fits: text, boxes, buttons and images shrink together, by the same proportion. This happens in the browser while the page is shown, and runs again when the content changes, such as a scoreboard that gains rows as names are typed. Elements placed with `x` or `y` and the `overlay` content are not counted. In server-rendered HTML the page is not scaled down.
 
 ## Borders, shadows and opacity
 

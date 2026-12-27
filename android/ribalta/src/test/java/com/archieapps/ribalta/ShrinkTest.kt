@@ -3,7 +3,9 @@ package com.archieapps.ribalta
 import com.archieapps.ribalta.compiler.RibaltaCompiler
 import com.archieapps.ribalta.ir.IrParser
 import com.archieapps.ribalta.ir.Style
+import com.archieapps.ribalta.render.PageFit
 import com.archieapps.ribalta.render.TextEnv
+import com.archieapps.ribalta.render.searchPageFit
 import com.archieapps.ribalta.render.searchShrink
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,5 +46,18 @@ class ShrinkTest {
         assertEquals(0f, searchShrink({ false }))
         val factor = searchShrink({ it * 1000 <= 600 })
         assertTrue(factor <= 0.6f && factor > 0.59f)
+    }
+
+    @Test
+    fun zoomsThePageOnlyWhenItStillDoesNotFit() {
+        assertEquals(PageFit(), searchPageFit(false) { true })
+        val zoomed = searchPageFit(false) { it.zoom * 1000 <= 600 }
+        assertEquals(1f, zoomed.shrink)
+        assertTrue(zoomed.zoom <= 0.6f && zoomed.zoom > 0.59f)
+        val textOnly = searchPageFit(true) { it.shrink * 1000 <= 600 }
+        assertEquals(1f, textOnly.zoom)
+        val both = searchPageFit(true) { it.zoom * (500 + it.shrink * 500) <= 400 }
+        assertEquals(0f, both.shrink)
+        assertTrue(both.zoom <= 0.8f && both.zoom > 0.79f)
     }
 }

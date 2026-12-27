@@ -151,7 +151,7 @@ Com `shrink`, o texto começa no tamanho dele e encolhe até caber na página e 
 
 ## Página que não cabe
 
-Numa página de altura fixa, como um slide, o que passaria da borda é reduzido até caber: textos, caixas, botões e imagens encolhem juntos, na mesma proporção. Isso acontece no navegador, enquanto a página é mostrada, e é refeito quando o conteúdo muda, como um placar que ganha linhas conforme os nomes são digitados. Elementos posicionados com `x` ou `y` e o conteúdo de `overlay` não entram na conta. Em HTML gerado no servidor e no app Android a página não é reduzida.
+Numa página de altura fixa, como um slide, o que passaria da borda é reduzido até caber: textos, caixas, botões e imagens encolhem juntos, na mesma proporção. Isso acontece no navegador, enquanto a página é mostrada, e é refeito quando o conteúdo muda, como um placar que ganha linhas conforme os nomes são digitados. Elementos posicionados com `x` ou `y` e o conteúdo de `overlay` não entram na conta. Em HTML gerado no servidor a página não é reduzida.
 
 ## Bordas, sombras e opacidade
 

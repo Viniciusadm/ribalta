@@ -91,8 +91,8 @@ fun PageView(document: Document, page: Page, render: RenderContext) {
                 }
             },
         ) {
-            ShrinkToFit(fixed && page.shrinks, area) { factor ->
-                val flowEnv = env.copy(shrink = factor)
+            ShrinkToFit(fixed, page.shrinks, area) { fit ->
+                val flowEnv = env.copy(shrink = fit.shrink)
                 if (banded) {
                     Column(
                         area.padding(
@@ -102,15 +102,15 @@ fun PageView(document: Document, page: Page, render: RenderContext) {
                             bottom = (if (page.footer != null) pad.first * band.edgeScale else pad.first).dp,
                         ),
                     ) {
-                        Band(page.header, flowEnv, if (page.header != null) bandHeight else 0f)
+                        Zoomed(fit.zoom) { Band(page.header, flowEnv, if (page.header != null) bandHeight else 0f) }
                         Box(Modifier.padding(vertical = band.gap.dp).let { if (fixed) it.weight(1f) else it }.fillMaxWidth()) {
-                            FlowColumn(gap, merged.align, merged.valign, area, fillHeight = fixed) { Blocks(page.children, flowEnv) }
+                            FlowColumn(gap * fit.zoom, merged.align, merged.valign, area, fillHeight = fixed) { Zoomed(fit.zoom) { Blocks(page.children, flowEnv) } }
                         }
-                        Band(page.footer, flowEnv, if (page.footer != null) bandHeight else 0f)
+                        Zoomed(fit.zoom) { Band(page.footer, flowEnv, if (page.footer != null) bandHeight else 0f) }
                     }
                 } else {
-                    FlowColumn(gap, merged.align, merged.valign, area.padding(horizontal = pad.second.dp, vertical = pad.first.dp), fillHeight = fixed) {
-                        Blocks(page.children, flowEnv)
+                    FlowColumn(gap * fit.zoom, merged.align, merged.valign, area.padding(horizontal = pad.second.dp, vertical = pad.first.dp), fillHeight = fixed) {
+                        Zoomed(fit.zoom) { Blocks(page.children, flowEnv) }
                     }
                 }
             }
