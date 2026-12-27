@@ -145,9 +145,13 @@ With `shrink`, text starts at its own size and shrinks until it fits the page an
 - Without a value, the text may shrink down to `xs`. With a value, such as `shrink=2xl`, it never gets smaller than that size.
 - The starting size is the element's `size` or, for headings, the theme size.
 - Every text with `shrink` on the same page shrinks together, by the same proportion, until the page fits. Each one respects its own minimum.
-- If the text does not fit even at the minimum, it stays at the minimum and the rest is clipped, like any content that does not fit a page of fixed height.
+- If the text does not fit even at the minimum, it stays at the minimum and the [whole page is scaled down](#a-page-that-does-not-fit).
 - `shrink=false` turns off shrinking inherited from a style.
 - Shrinking is measured while the document is shown. In HTML generated on the server, without a browser, the text appears at its starting size.
+
+## A page that does not fit
+
+On a fixed-height page, such as a slide, content that would cross the edge is scaled down until it fits: text, boxes, buttons and images shrink together, by the same proportion. This happens in the browser while the page is shown, and runs again when the content changes, such as a scoreboard that gains rows as names are typed. Elements placed with `x` or `y` and the `overlay` content are not counted. In server-rendered HTML and in the Android app the page is not scaled down.
 
 ## Borders, shadows and opacity
 

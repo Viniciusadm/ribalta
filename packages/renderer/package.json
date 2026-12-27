@@ -68,6 +68,11 @@
       "types": "./dist/expr.d.ts",
       "default": "./dist/expr.js"
     },
+    "./fit": {
+      "source": "./src/fit.ts",
+      "types": "./dist/fit.d.ts",
+      "default": "./dist/fit.js"
+    },
     "./fonts": {
       "source": "./src/fonts.ts",
       "types": "./dist/fonts.d.ts",
@@ -127,6 +132,7 @@
       "assets": "src/assets.ts",
       "css": "src/css.ts",
       "expr": "src/expr.ts",
+      "fit": "src/fit.ts",
       "fonts": "src/fonts.ts",
       "host": "src/host.ts",
       "html": "src/html.tsx",

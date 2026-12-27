@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Action, Document, ImageSource, Page, Paint, Scalar } from "@ribaltalang/compiler";
 import { useResolveSource } from "./assets";
 import { Blocks, IconsContext, ThemeContext } from "./Blocks";
@@ -6,7 +6,7 @@ import { scrollToAnchor } from "./anchors";
 import { columnFlow, elementVars, solidColor, visualCss } from "./css";
 import { InteractionContext } from "./interaction";
 import { MotionStyles } from "./motion";
-import { fitShrink } from "./shrink";
+import { fitContent } from "./fit";
 import { StepContext } from "./step";
 
 function layeredBackground(bg: Paint | undefined, image: ImageSource | undefined, base: string | undefined): CSSProperties {
@@ -27,27 +27,40 @@ export interface PageViewProps {
   anchorToken?: number;
   scrollTo?: (id: string) => boolean;
   fluid?: boolean;
+  onFit?: (factor: number) => void;
 }
 
-export const PageView = memo(function PageView({ doc, page, step = Number.POSITIVE_INFINITY, state, elapsed = 0, onAction, anchor, anchorToken, scrollTo, fluid = false }: PageViewProps) {
+export const PageView = memo(function PageView({ doc, page, step = Number.POSITIVE_INFINITY, state, elapsed = 0, onAction, anchor, anchorToken, scrollTo, fluid = false, onFit }: PageViewProps) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (anchor && root.current) scrollToAnchor(root.current, anchor);
   }, [anchor, anchorToken, page]);
-  useLayoutEffect(() => {
-    if (root.current) fitShrink(root.current);
-  });
+  const fixed = page.height !== null;
+  const reported = useRef(1);
+  const refit = useCallback(() => {
+    if (!root.current) return;
+    const factor = fitContent(root.current, fixed);
+    if (factor === reported.current) return;
+    reported.current = factor;
+    onFit?.(factor);
+  }, [fixed, onFit]);
+  useLayoutEffect(refit);
   useEffect(() => {
     let active = true;
-    document.fonts?.ready.then(() => {
-      if (active && root.current) fitShrink(root.current);
-    });
+    const again = () => {
+      if (active) refit();
+    };
+    const element = root.current;
+    element?.addEventListener("load", again, true);
+    element?.addEventListener("animationend", again);
+    document.fonts?.ready.then(again);
     return () => {
       active = false;
+      element?.removeEventListener("load", again, true);
+      element?.removeEventListener("animationend", again);
     };
-  }, [doc]);
+  }, [doc, refit]);
   const { theme } = doc;
-  const fixed = page.height !== null;
   const resolve = useResolveSource();
   const interaction = useMemo(
     () => ({
