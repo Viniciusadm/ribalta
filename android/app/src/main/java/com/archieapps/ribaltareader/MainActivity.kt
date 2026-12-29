@@ -3,6 +3,7 @@ package com.archieapps.ribaltareader
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -11,17 +12,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -49,8 +42,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -80,7 +71,8 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        val bars = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) { Reader(::immersive) }
         }
@@ -130,43 +122,36 @@ private fun Reader(immersive: (Boolean) -> Unit) {
         if (uri != null) open(uri.toString()) { context.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) } }
     }
 
+    fun close() {
+        opened = null
+        immersive(false)
+    }
+
     val current = opened
     if (current != null) {
-        BackHandler {
-            opened = null
-            immersive(false)
-        }
-        DocumentViewer(current.compilation, Persist(context.applicationContext, current.source), fonts, images, english)
+        BackHandler { close() }
+        DocumentViewer(current.compilation, Persist(context.applicationContext, current.source), fonts, images, english, ::close)
         return
     }
 
-    Box(Modifier.fillMaxSize().background(Color(0xff0f141b)).padding(32.dp), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("Ribalta Reader", color = Color.White, fontSize = 32.sp)
-            Text(if (english) "Open a .ribalta file to view it." else "Abra um arquivo .ribalta para visualizar.", color = Color(0xff8a97a8))
-            if (loading) {
-                CircularProgressIndicator()
-            } else {
-                Button(onClick = { picker.launch(arrayOf("*/*")) }) { Text(if (english) "Open .ribalta file" else "Abrir arquivo .ribalta") }
-                OutlinedButton(onClick = { open("sample") { context.assets.open("samples/showcase.ribalta").use { it.readBytes().toString(Charsets.UTF_8) } } }) {
-                    Text(if (english) "Open sample" else "Abrir exemplo")
-                }
-            }
-            failure?.let { Text(it, color = Color(0xffff8a80)) }
-        }
-    }
+    HomeScreen(
+        fonts = fonts,
+        english = english,
+        loading = loading,
+        failure = failure,
+        onOpenFile = { picker.launch(arrayOf("*/*")) },
+        onOpenSample = { open("sample") { context.assets.open("samples/showcase.ribalta").use { it.readBytes().toString(Charsets.UTF_8) } } },
+    )
 }
 
 @Composable
-private fun DocumentViewer(compilation: Compilation, persist: Persist, fonts: Fonts, images: Images, english: Boolean) {
+private fun DocumentViewer(compilation: Compilation, persist: Persist, fonts: Fonts, images: Images, english: Boolean, onClose: () -> Unit) {
     val document = compilation.document
     var session by remember(document) { mutableStateOf<Session>(Navigation.start(document, state = persist.load(document))) }
     val focus = remember { FocusRequester() }
     var showErrors by remember(document) { mutableStateOf(compilation.diagnostics.any { it.severity == "error" }) }
     if (document.pages.isEmpty()) {
-        Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
-            Text(if (english) "This file has no pages." else "Este arquivo não tem páginas.", color = Color.White)
-        }
+        EmptyDocument(fonts, english, onClose)
         return
     }
     val page = document.pages[session.index]
@@ -214,11 +199,7 @@ private fun DocumentViewer(compilation: Compilation, persist: Persist, fonts: Fo
         }
         if (showErrors) {
             val errors = compilation.diagnostics.filter { it.severity == "error" }.take(3)
-            Column(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xdd3b0d0d)).padding(12.dp).pointerInput(Unit) { detectTapGestures { showErrors = false } },
-            ) {
-                for (error in errors) Text("${error.line}: ${error.message}", color = Color.White, fontSize = 13.sp)
-            }
+            ErrorPanel(fonts, english, errors.map { it.line to it.message }, Modifier.align(Alignment.BottomCenter).pointerInput(Unit) { detectTapGestures {} }) { showErrors = false }
         }
     }
 }
