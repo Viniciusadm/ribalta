@@ -77,6 +77,7 @@ internal fun HomeScreen(
             fontFamily = body,
             fontSize = 18.sp,
             lineHeight = 26.sp,
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(16.dp))
         if (failure != null) {
@@ -113,6 +114,7 @@ internal fun EmptyDocument(fonts: Fonts, english: Boolean, onBack: () -> Unit) {
             fontFamily = body,
             fontSize = 18.sp,
             lineHeight = 26.sp,
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(16.dp))
         PrimaryButton(if (english) "Back" else "Voltar", body, enabled = true, onClick = onBack)
