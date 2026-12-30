@@ -26,18 +26,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.archieapps.ribalta.render.Fonts
 
@@ -45,6 +50,7 @@ internal object StageColors {
     val backstage = Color(0xff1a130d)
     val light = Color(0xffffc979)
     val ember = Color(0xff9f5406)
+    val shade = Color(0xff7d3f05)
     val text = Color(0xfffff6ea)
     val muted = Color(0xffcdbba6)
     val alert = Color(0xff3a1712)
@@ -61,12 +67,9 @@ internal fun HomeScreen(
 ) {
     val body = remember(fonts) { fonts.family("DM Sans") }
     Poster(
-        loading,
-        headline = {
-            val style = TextStyle(fontFamily = fonts.family("Archivo Black"), color = Color.White, fontSize = 68.sp, lineHeight = 70.sp, letterSpacing = (-2).sp)
-            Text("Ribalta", style = style)
-            Text("Reader", style = style)
-        },
+        fonts,
+        if (loading) Lights.Chasing else Lights.On,
+        "Ribalta\nReader",
     ) {
         Text(
             if (english) "Open a .ribalta file and put it on stage." else "Abra um arquivo .ribalta\ne coloque em cena.",
@@ -100,12 +103,9 @@ internal fun HomeScreen(
 internal fun EmptyDocument(fonts: Fonts, english: Boolean, onBack: () -> Unit) {
     val body = remember(fonts) { fonts.family("DM Sans") }
     Poster(
-        loading = false,
-        headline = {
-            val style = TextStyle(fontFamily = fonts.family("Archivo Black"), color = Color.White, fontSize = 52.sp, lineHeight = 56.sp, letterSpacing = (-1).sp)
-            Text(if (english) "Empty" else "Palco", style = style)
-            Text(if (english) "stage" else "vazio", style = style)
-        },
+        fonts,
+        Lights.Off,
+        if (english) "Empty\nstage" else "Palco\nvazio",
     ) {
         Text(
             if (english) "This file has no pages. Add content to it or open another one." else "Este arquivo não tem páginas. Escreva algum conteúdo nele ou abra outro.",
@@ -179,23 +179,27 @@ private fun QuietButton(label: String, font: FontFamily, enabled: Boolean, onCli
 
 @Composable
 private fun Poster(
-    loading: Boolean,
-    headline: @Composable ColumnScope.() -> Unit,
+    fonts: Fonts,
+    lights: Lights,
+    headline: String,
     actions: @Composable ColumnScope.() -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(StageColors.backstage)) {
         val wide = maxWidth > maxHeight
         val field: @Composable (Modifier) -> Unit = { modifier ->
-            Box(modifier.background(StageColors.ember)) {
-                Column(
-                    Modifier.align(Alignment.BottomStart)
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(if (wide) WindowInsetsSides.Vertical + WindowInsetsSides.Start else WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-                        .padding(32.dp),
-                    content = headline,
+            BoxWithConstraints(modifier) {
+                val fontSize = with(LocalDensity.current) { ((maxWidth - 64.dp).coerceAtMost(360.dp) / 3.95f).toSp() }
+                var reserved by remember { mutableFloatStateOf(0f) }
+                Footlights(lights, reserved, Modifier.fillMaxSize())
+                Text(
+                    headline,
+                    color = Color.White,
+                    style = TextStyle(fontFamily = fonts.family("Archivo Black"), fontSize = fontSize, lineHeight = 1.02.em, letterSpacing = (-0.03).em),
+                    softWrap = false,
+                    modifier = Modifier.onSizeChanged { reserved = it.height.toFloat() }
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(if (wide) WindowInsetsSides.Top + WindowInsetsSides.Start else WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                        .padding(start = 32.dp, end = 32.dp, top = 28.dp, bottom = 8.dp),
                 )
-                if (loading) {
-                    LinearProgressIndicator(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), color = Color.White, trackColor = StageColors.ember)
-                }
             }
         }
         val controls: @Composable (Modifier) -> Unit = { modifier ->
